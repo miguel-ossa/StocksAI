@@ -1,0 +1,36 @@
+encontrar_tendencia_empresas:
+  description: >
+    Encuentra las principales empresas en tendencia en las noticias
+    del sector {sector}, buscando en las noticias más recientes.
+    Asegúrate de identificar nuevas empresas que no hayas
+    encontrado antes.
+  expected_output: >
+    Una lista de empresas en tendencia dentro del sector {sector}
+  agent: buscador_tendencia_empresarial
+  output_file: output/tendencias.json
+
+investigar_tendencia_empresas:
+  description: >
+    Dada una lista de empresas en tendencia, proporciona un análisis
+    detallado de cada una en un informe mediante búsqueda e
+    investigación en línea.
+  expected_output: >
+    Un informe que contenga análisis detallados de cada empresa.
+  agent: investigador_financiero
+  output_file: output/reporte.json
+
+elegir_mejor_empresa:
+  description: >
+    Analiza los resultados de la investigación y selecciona la mejor
+    empresa para invertir.
+    Envía una notificación push al usuario con la decisión y una breve
+    justificación en una sola frase.
+    Luego, responde con un informe detallado que explique por qué
+    se eligió esa empresa y cuáles no fueron seleccionadas.
+  expected_output: >
+    La empresa elegida y las razones de su elección; las empresas
+    que no fueron seleccionadas y las razones correspondientes.
+  agent: selector_de_acciones
+  context:
+    - investigar_tendencia_empresas
+  output_file: output/decision.json
