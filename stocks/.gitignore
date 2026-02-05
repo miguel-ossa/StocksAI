@@ -1,12 +1,9 @@
 # Python cache and bytecode
 __pycache__/
 *.py[cod]
-*.bin
-*/*.bin
-output/
-*/output/
-*.sqlite*
-chromadb*
+# Ignorar toda la memoria de CrewAI
+stocks/memory/
+
 
 # Virtual environments
 venv/
