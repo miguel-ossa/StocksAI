@@ -1,6 +1,12 @@
 # Python cache and bytecode
 __pycache__/
 *.py[cod]
+*.bin
+*/*.bin
+output/
+*/output/
+*.sqlite*
+chromadb*
 
 # Virtual environments
 venv/

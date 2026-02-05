@@ -4,6 +4,7 @@ encontrar_tendencia_empresas:
     del sector {sector}, buscando en las noticias más recientes.
     Asegúrate de identificar nuevas empresas que no hayas
     encontrado antes.
+    Descarta todas aquellas que no tengan cotización en bolsa.
   expected_output: >
     Una lista de empresas en tendencia dentro del sector {sector}
   agent: buscador_tendencia_empresarial

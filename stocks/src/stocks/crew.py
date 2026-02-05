@@ -2,17 +2,16 @@ from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from crewai_tools import TavilySearchTool
-from crewai_tools.adapters.enterprise_adapter import get_enterprise_api_base_url
-from mpmath.libmp import dps_to_prec
 from pydantic import BaseModel, Field
 from .tools.push_tool import HerramientaNotificacionPush
-from crewai.memory import LongTermMemory, ShortTermMemory, EntityMemory
-from crewai.memory.storage.rag_storage import RAGStorage
-from crewai.memory.storage.ltm_sqlite_storage import LTMSQLiteStorage
 from typing import List
+import os
+
 # If you want to run a snippet of code before or after the crew starts,
 # you can use the @before_kickoff and @after_kickoff decorators
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
+
+os.environ["CREWAI_STORAGE_DIR"] = "./memory"
 
 class EmpresaTendencia(BaseModel):
     """Una empresa que está en las noticias y generando atención"""
@@ -28,6 +27,8 @@ class InvestigacionEmpresaTendencia(BaseModel):
     """Investigación detallada sobre una empresa en tendencia"""
     nombre: str = Field(description="Nombre de la empresa")
     posicion_mercado: str = Field(description="Posición actual en el mercado y análisis competitivo")
+    analisis_fundamentales: str = Field(description="Análisis de fundamentales")
+    indicadores: str = Field(description="Indicadores técnicos")
     perspectiva_futura: str = Field(description="Perspectivas futuras y potencial de crecimiento")
     potencial_inversion: str = Field(description="Potencial de inversión e idoneidad para invertir")
 
@@ -40,7 +41,7 @@ class ListaInvestigacionEmpresaTendencia(BaseModel):
 tavily_tool = TavilySearchTool()
 
 @CrewBase
-class Stocks():
+class Stocks:
     """Stocks crew"""
 
     agents: List[BaseAgent]
@@ -83,6 +84,8 @@ class Stocks():
     def encontrar_tendencia_empresas(self) -> Task:
         return Task(
             config=self.tasks_config['encontrar_tendencia_empresas'], # type: ignore[index]
+            description="Encuentra 2-3 empresas en tendencia en las noticias",
+            expected_output="Instancia de ListaEmpresaTendencia con nombre, ticker y motivo.",
             output_pydantic=ListaEmpresaTendencia,
         )
 
@@ -90,6 +93,8 @@ class Stocks():
     def investigar_tendencia_empresas(self) -> Task:
         return Task(
             config=self.tasks_config['investigar_tendencia_empresas'], # type: ignore[index]
+            description="Proporcionar un análisis detallado de cada empresa",
+            expected_output="Un informe que contenga análisis detallados de cada empresa.",
             output_pydantic=ListaInvestigacionEmpresaTendencia,
         )
 
@@ -97,6 +102,8 @@ class Stocks():
     def elegir_mejor_empresa(self) -> Task:
         return Task(
             config=self.tasks_config['elegir_mejor_empresa'], # type: ignore[index]
+            description="Selecciona la mejor empresa para invertir",
+            expected_output="La empresa elegida y las razones de su elección",
         )
 
     @crew
@@ -117,35 +124,4 @@ class Stocks():
             manager_agent=gerente,
             memory=True,
             # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
-
-            long_term_memory=LongTermMemory(
-                storage=LTMSQLiteStorage(
-                    db_path="./memory/long_term_memory_storage.db",
-                )
-            ),
-            short_term_memory=ShortTermMemory(
-                storage=RAGStorage(
-                    embedder_config={
-                        "provider": "openai",
-                        "config": {
-                            "model_name": "text-embedding-3-small"
-                        }
-                    },
-                    type="short_term",
-                    path="./memory/",
-                )
-            ),
-            entity_memory=EntityMemory(
-                storage=RAGStorage(
-                    embedder_config={
-                        "provider": "openai",
-                        "config": {
-                            "model_name": "text-embedding-3-small"
-                        }
-                    },
-                    type="short_term",
-                    path="./memory/",
-                )
-            ),
-
         )
