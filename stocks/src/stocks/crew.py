@@ -35,7 +35,7 @@ class InvestigacionEmpresaTendencia(BaseModel):
 class ListaInvestigacionEmpresaTendencia(BaseModel):
     """Lista de investigaciones detalladas sobre todas las empresas en tendencia"""
     investigaciones: List[InvestigacionEmpresaTendencia] \
-        = Field(description="Investigación compleeta de todas las empresas en tendencia")
+        = Field(description="Investigación completa de todas las empresas en tendencia")
 
 # Initialize the tool
 tavily_tool = TavilySearchTool()
